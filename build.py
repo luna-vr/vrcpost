@@ -6,6 +6,7 @@ posts/*.md を読み、dist/ に静的サイトを生成する。
 """
 import html
 import json
+import os
 import re
 import shutil
 import sys
@@ -21,6 +22,8 @@ DIST = ROOT / "dist"
 SITE_NAME = "VRCPost"
 SITE_URL = "https://vrcpost.vpop.site"
 SITE_DESC = "VRChatのワールド・イベント・お得情報を、写真と短い紹介でお知らせするボードです。"
+# プレビュー公開（形が定まるまで）: VRCPOST_PREVIEW=1 で全ページ検索除外にする
+PREVIEW = os.environ.get("VRCPOST_PREVIEW") == "1"
 JST = timezone(timedelta(hours=9))
 
 # カテゴリ名 -> (URLスラッグ, スタンプの色クラス)
@@ -300,6 +303,7 @@ def head_html(prefix, title, desc, canonical_path, og_type="website", post=None)
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
+{'<meta name="robots" content="noindex, nofollow">' if PREVIEW else ''}
 <link rel="canonical" href="{esc(canonical)}">
 <meta property="og:site_name" content="{SITE_NAME}">
 <meta property="og:title" content="{esc(title)}">
@@ -621,8 +625,12 @@ def main():
     write(DIST / "404.html", not_found_page())
     write(DIST / "feed.xml", rss_xml(posts))
     write(DIST / "sitemap.xml", sitemap_xml(sitemap))
-    write(DIST / "CNAME", "vrcpost.vpop.site\n")
-    write(DIST / "robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
+    if not PREVIEW:
+        write(DIST / "CNAME", "vrcpost.vpop.site\n")
+    if PREVIEW:
+        write(DIST / "robots.txt", "User-agent: *\nDisallow: /\n")
+    else:
+        write(DIST / "robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
 
     pages = sum(1 for _ in DIST.rglob("*.html"))
     print(f"OK: 記事{len(posts)}本 / HTML{pages}ページ / タグ{len(tags)}種 → {DIST}")
