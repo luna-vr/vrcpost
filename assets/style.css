@@ -44,10 +44,8 @@ nav.cats a.on{background:var(--yellow)}
 .sort-btns button.on{background:var(--pink);color:#fff}
 
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px 26px}
-.note{position:relative;background:var(--white);border:var(--border);border-radius:6px;box-shadow:6px 7px 0 rgba(23,19,15,.28);padding:26px 18px 18px;transition:transform .15s}
-.note:nth-child(odd){transform:rotate(-1.2deg)}
-.note:nth-child(even){transform:rotate(1.1deg)}
-.note:hover{transform:rotate(0) translateY(-3px)}
+.note{position:relative;background:var(--white);border:var(--border);border-radius:6px;box-shadow:6px 7px 0 rgba(23,19,15,.28);padding:26px 18px 18px;transition:transform .18s;transform:rotate(var(--tilt,0deg)) translate(var(--shift-x,0),var(--shift-y,0))}
+.note:hover{transform:rotate(calc(var(--tilt,0deg) * -0.4)) translate(0,-4px)}
 .note.is-ended{opacity:.62}
 .pin{position:absolute;top:-11px;left:50%;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;border:3px solid var(--ink);background:var(--pink);box-shadow:2px 3px 0 rgba(23,19,15,.35);z-index:2}
 .note:nth-child(6n+2) .pin{background:var(--blue)}
