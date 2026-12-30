@@ -4,6 +4,7 @@
 使い方: python3 build.py
 posts/*.md を読み、dist/ に静的サイトを生成する。
 """
+import hashlib
 import html
 import json
 import os
@@ -383,7 +384,13 @@ def card_html(post, prefix, index):
     tags = "".join(
         f'<a href="{prefix}tags/{esc(tag_slug(t))}/">{esc(t)}</a>' for t in post["tags"])
     summary = f'<p class="note-summary">{esc(post["summary"])}</p>' if post["summary"] else ""
-    return f"""<article class="note" data-date="{post['date_obj'].isoformat()}" data-due="{esc(due)}">
+    # 記事ごとに決まるランダムな傾きとズレ（同じ記事はどのページでも同じ角度）
+    h = hashlib.sha256(post["slug"].encode()).digest()
+    tilt = (0.7 + (h[0] % 14) / 10) * (1 if h[1] % 2 else -1)  # ±0.7〜2.0度
+    shift_x = (h[2] % 9) - 4   # -4〜4px
+    shift_y = (h[3] % 9) - 3   # -3〜5px
+    style = f"--tilt:{tilt:.1f}deg;--shift-x:{shift_x}px;--shift-y:{shift_y}px"
+    return f"""<article class="note" style="{style}" data-date="{post['date_obj'].isoformat()}" data-due="{esc(due)}">
 <span class="pin"></span>{thumb}
 <span class="stamp js-badge {stamp_cls}" {badge_attrs(post)}>{esc(post['category'])}</span>
 <h3><a href="{url}">{esc(post['title'])}</a></h3>
